@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RICHATEX ARGENTINA S.R.L. - Control de Contenedores</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #0284c7;
+            --success: #16a34a;
+            --warning: #dc2626;
+            --background: #f8fafc;
+            --text: #1e293b;
+            --neutral: #64748b;
+            --dark-purple: #5b21b6;
+            --border: #cbd5e1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 24px;
+            text-align: center;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        h1 { margin: 0; font-size: 26px; letter-spacing: 0.5px; }
+        h2 { color: var(--primary); border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin-top: 0; font-size: 18px; }
+        .title-history { color: var(--dark-purple); border-bottom: 2px solid #ddd6fe; }
+
+        .container { max-width: 1450px; margin: 0 auto; }
+        .grid { display: grid; grid-template-columns: 1fr; gap: 25px; }
+        @media (min-width: 992px) { .grid { grid-template-columns: 1fr 2.5fr; } }
+
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        .card-history { border-top: 4px solid var(--dark-purple); }
+        .form-group { margin-bottom: 15px; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .form-row-three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 13px; }
+        input, select { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 13px; }
+
+        button { color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; font-size: 13px; transition: background 0.2s; }
+        .btn-primary { background-color: var(--primary); }
+        .btn-primary:hover { background-color: #12255c; }
+        .btn-secondary { background-color: var(--secondary); }
+        .btn-secondary:hover { background-color: #026ca3; }
+        .btn-delay { background-color: var(--warning); margin-top: 5px; }
+        .btn-dispatch-container { background-color: #7c3aed; margin-top: 5px; }
+        
+        .btn-actions-reserva { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+        .btn-res-action { font-size: 11px; padding: 4px 8px; width: auto; flex: 1 1 auto; }
+        .btn-res-money { background-color: var(--success); }
+        .btn-res-swap { background-color: #f59e0b; }
+
+        .btn-actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .btn-pdf { background-color: #0f172a; font-size: 14px; padding: 12px; }
+        .btn-pdf:hover { background-color: #020617; }
+        .btn-download-rep { background-color: #0d9488; font-size: 14px; padding: 12px; }
+        .btn-download-rep:hover { background-color: #0f766e; }
+        .btn-undo { background-color: #475569; font-size: 13px; padding: 10px; }
+        .btn-reset-all { background-color: #b91c1c; font-size: 13px; padding: 10px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+        th { background-color: #f1f5f9; color: var(--primary); font-weight: 700; font-size: 13px; }
+        .th-history { background-color: #f3e8ff; color: var(--dark-purple); }
+
+        .badge { padding: 5px 9px; border-radius: 4px; font-size: 11px; font-weight: 700; display: inline-block; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-ontime { background-color: #dcfce7; color: #16a34a; border: 1px solid #bbf7d0; }
+        .badge-delayed { background-color: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+        .badge-dispatched { background-color: #f3e8ff; color: var(--dark-purple); border: 1px solid #e9d5ff; }
+
+        .reservation-list { font-size: 13px; background: #f8fafc; padding: 14px; border-radius: 6px; margin-bottom: 10px; border-left: 4px solid var(--secondary); box-shadow: 0 1px 2px rgba(0,0,0,0.02); }
+        .reservation-list.archived-style { border-left-color: #a78bfa; background: #fbfbfe; }
+        
+        .info-cap { background: #f0fdf4; padding: 10px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; border: 1px dashed #65a30d; }
+        .info-cap-full { background-color: #fee2e2; border: 1px solid #ef4444; color: #991b1b; }
+        .info-cap-archived { background: #f9f5ff; border: 1px dashed #c084fc; }
+
+        .finanzas-box { background-color: #ffffff; border: 1px solid #cbd5e1; padding: 10px; border-radius: 4px; margin-top: 8px; font-size: 12px; line-height: 1.6; }
+        .historial-pagos { margin: 5px 0; padding-left: 15px; font-size: 11px; color: #4b5563; border-left: 2px solid #e2e8f0; }
+        .total-destacado { color: var(--success); font-size: 13px; margin-top: 4px; padding-top: 4px; border-top: 1px dashed #cbd5e1; font-weight: 600; }
+        
+        .saldo-caja { margin-top: 8px; padding: 8px; border-radius: 4px; font-weight: 700; font-size: 12px; text-align: center; letter-spacing: 0.3px; }
+        .saldo-debe { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .saldo-pago { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+
+        @media print {
+            @page { size: A4 landscape; margin: 12mm; }
+            body { background-color: #ffffff !important; color: #0f172a !important; padding: 0 !important; font-size: 11px !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            header { box-shadow: none !important; border: 1px solid #1e3a8a !important; background-color: #1e3a8a !important; padding: 15px !important; margin-bottom: 20px !important; }
+            .grid { display: block !important; }
+            .card:first-child, .card:nth-child(2), .btn-actions-grid, td button, .btn-actions-reserva, input, select { display: none !important; }
+            .card { box-shadow: none !important; padding: 0 !important; margin: 0 !important; width: 100% !important; margin-bottom: 25px !important; }
+            table { width: 100% !important; border-collapse: collapse !important; page-break-inside: auto !important; }
+            tr { page-break-inside: avoid !important; page-break-after: auto !important; }
+            #tablaCronograma tr { background-color: #f8fafc !important; border: 2px solid #0284c7 !important; }
+            #tablaCronograma th { background-color: #e0f2fe !important; color: #0369a1 !important; border: 1px solid #bae6fd !important; }
+            #tablaHistorial tr { background-color: #faf5ff !important; border: 2px solid #a78bfa !important; }
+            #tablaHistorial th { background-color: #f3e8ff !important; color: #6b21a8 !important; border: 1px solid #e9d5ff !important; }
+            th { font-size: 11px !important; padding: 8px !important; text-transform: uppercase !important; }
+            td { border: 1px solid #cbd5e1 !important; font-size: 11px !important; padding: 10px !important; }
+            .info-cap { background-color: #f0fdf4 !important; border: 1px solid #65a30d !important; padding: 8px !important; }
+            .info-cap-full { background-color: #fee2e2 !important; border: 1px solid #ef4444 !important; color: #991b1b !important; }
+            .info-cap-archived { background-color: #f9f5ff !important; border: 1px solid #c084fc !important; }
+            .reservation-list { background-color: #ffffff !important; margin-bottom: 10px !important; padding: 12px !important; page-break-inside: avoid !important; border: 1px solid #cbd5e1 !important; border-left: 6px solid #0284c7 !important; }
+            .reservation-list.archived-style { border-left: 6px solid #7c3aed !important; }
+            .finanzas-box { background-color: #f8fafc !important; border: 1px solid #cbd5e1 !important; padding: 8px !important; margin-top: 6px !important; display: block !important; }
+            .historial-pagos { border-left: 2px solid #cbd5e1 !important; color: #334155 !important; }
+            .total-destacado { color: #15803d !important; font-weight: bold !important; border-top: 1px dashed #94a3b8 !important; margin-top: 4px !important; padding-top: 4px !important; }
+            .badge { border: 1px solid currentColor !important; font-size: 10px !important; padding: 3px 6px !important; }
+            .badge-ontime { background-color: #dcfce7 !important; color: #16a34a !important; }
+            .badge-delayed { background-color: #fee2e2 !important; color: #dc2626 !important; }
+            .badge-dispatched { background-color: #f3e8ff !important; color: #5b21b6 !important; }
+            .saldo-caja { font-size: 11px !important; margin-top: 6px !important; padding: 6px !important; text-align: center !important; font-weight: bold !important; }
+            .saldo-debe { background-color: #fee2e2 !important; color: #b91c1c !important; border: 1px solid #fca5a5 !important; }
+            .saldo-pago { background-color: #dcfce7 !important; color: #15803d !important; border: 1px solid #bbf7d0 !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>RICHATEX ARGENTINA S.R.L.</h1>
+        <p style="margin: 5px 0 0 0; opacity: 0.9; font-size: 14px;">Módulo de Auditoría Financiera, Cotización Cambiaria y Control de Saldos</p>
+    </header>
+
+    <div class="grid">
+        <div>
+            <div class="btn-actions-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 10px;">
+                <button class="btn-undo" onclick="deshacerUltimaAccion()">↩️ Deshacer Última Acción</button>
+                <button class="btn-reset-all" onclick="restablecerTodoElSistema()">💣 Restablecer Todo</button>
+            </div>
+
+            <div class="btn-actions-grid">
+                <button class="btn-pdf" onclick="window.print()">🖨️ Vista Impresión / PDF</button>
+                <button class="btn-download-rep" onclick="descargarReporteInmediato()">📥 Descargar Reporte (.html)</button>
+            </div>
+
+            <div class="card">
+                <h2>Nuevo Contenedor</h2>
+                <form id="contenedorForm">
+                    <div class="form-group">
+                        <label for="idContenedor">Código / ID Contenedor:</label>
+                        <input type="text" id="idContenedor" placeholder="Ej: TRLU1234567" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fechaLlegada">Fecha Estimada de Llegada:</label>
+                        <input type="date" id="fechaLlegada" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tipoMedidaCont">Métrica Principal de Importación:</label>
+                        <select id="tipoMedidaCont" required>
+                            <option value="Kilos">Kilos (Kg)</option>
+                            <option value="Metros">Metros (Mts)</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cantRollosCont">Total Rollos:</label>
+                            <input type="number" id="cantRollosCont" placeholder="Ej: 100" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label id="labelMedidaCont" for="cantMedidaCont">Total Medida (Opcional):</label>
+                            <input type="number" id="cantMedidaCont" placeholder="Opcional" step="any">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-secondary">Registrar Contenedor</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Nueva Reserva de Cliente</h2>
+                <form id="reservaForm">
+                    <div class="form-group">
+                        <label for="selectContenedor">Asignar al Contenedor:</label>
+                        <select id="selectContenedor" required>
+                            </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cliente">Nombre del Cliente:</label>
+                            <input type="text" id="cliente" placeholder="Ej: Textil Avellaneda" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="tipoMedidaRes">Métrica del Artículo:</label>
+                            <select id="tipoMedidaRes" required>
+                                <option value="Kilos">Precio por Kilo</option>
+                                <option value="Metros">Precio por Metro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="precioUnitario">Precio Pactado ($):</label>
+                            <input type="number" id="precioUnitario" placeholder="Monto" min="0" step="any" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="cantidadRollosRes">Rollos a Reservar:</label>
+                            <input type="number" id="cantidadRollosRes" placeholder="Ej: 20" min="1" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="cantidadMedidaRes">Cantidad de Carga Total (Opcional):</label>
+                        <input type="number" id="cantidadMedidaRes" placeholder="Ej: 450 (Opcional)" step="any">
+                    </div>
+                    
+                    <p style="margin: 5px 0; font-weight: bold; font-size: 13px; color: var(--primary);">Entrega Inicial (Seña):</p>
+                    <div class="form-row-three">
+                        <div class="form-group">
+                            <label for="pagoPesos">Efectivo ($ ARS):</label>
+                            <input type="number" id="pagoPesos" value="0" min="0" step="any">
+                        </div>
+                        <div class="form-group">
+                            <label for="pagoDolares">Efectivo (US$ USD):</label>
+                            <input type="number" id="pagoDolares" value="0" min="0" step="any">
+                        </div>
+                        <div class="form-group">
+                            <label for="tipoCambio">Tipo de Cambio ($):</label>
+                            <input type="number" id="tipoCambio" value="1000" min="1" step="any">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Confirmar Reserva</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Cronograma de Arribos (Contenedores en Tránsito / Puerto)</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 26%;">Contenedor / Capacidad</th>
+                            <th style="width: 14%;">Fecha Est. Llegada</th>
+                            <th style="width: 14%;">Estado / Acciones</th>
+                            <th style="width: 46%;">Reservas de Clientes e Info Comercial Detallada</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaCronograma">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-history" style="margin-top: 25px;">
+        <h2 class="title-history">Historial de Contenedores Despachados (Cerrados)</h2>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="th-history" style="width: 26%;">Contenedor / Capacidad Real</th>
+                        <th class="th-history" style="width: 14%;">Fecha de Llegada</th>
+                        <th class="th-history" style="width: 14%;">Fecha de Despacho</th>
+                        <th class="th-history" style="width: 46%;">Clientes Entregados y Datos de Caja al Cierre</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaHistorial">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let contenedores = JSON.parse(localStorage.getItem('richatex_data_v19')) || [];
+    let pilaDeshacer = JSON.parse(localStorage.getItem('richatex_undo_v19')) || [];
+
+    const contenedorForm = document.getElementById('contenedorForm');
+    const reservaForm = document.getElementById('reservaForm');
+    const tablaCronograma = document.getElementById('tablaCronograma');
+    const tablaHistorial = document.getElementById('tablaHistorial');
+    const selectContenedor = document.getElementById('selectContenedor');
+    const tipoMedidaCont = document.getElementById('tipoMedidaCont');
+    const labelMedidaCont = document.getElementById('labelMedidaCont');
+
+    tipoMedidaCont.addEventListener('change', () => {
+        labelMedidaCont.textContent = `Total ${tipoMedidaCont.value} (Opcional):`;
+    });
+
+    function formatNum(val) {
+        if (val === null || val === undefined || isNaN(val)) return '0.00';
+        return Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function guardarEstadoParaDeshacer() {
+        pilaDeshacer.push(JSON.stringify(contenedores));
+        if (pilaDeshacer.length > 10) pilaDeshacer.shift();
+        localStorage.setItem('richatex_undo_v19', JSON.stringify(pilaDeshacer));
+    }
+
+    function deshacerUltimaAccion() {
+        if (pilaDeshacer.length === 0) { alert("No hay acciones para deshacer."); return; }
+        contenedores = JSON.parse(pilaDeshacer.pop());
+        localStorage.setItem('richatex_data_v19', JSON.stringify(contenedores));
+        localStorage.setItem('richatex_undo_v19', JSON.stringify(pilaDeshacer));
+        renderizarTablas(); renderizarSelectores();
+        alert("🔄 Última acción revertida.");
+    }
+
+    function restablecerTodoElSistema() {
+        if (confirm("⚠️ ¿Desea vaciar por completo la base de datos de RICHATEX?")) {
+            guardarEstadoParaDeshacer(); contenedores = [];
+            localStorage.removeItem('richatex_data_v19'); actualizarDatos();
+        }
+    }
+
+    function actualizarDatos() {
+        localStorage.setItem('richatex_data_v19', JSON.stringify(contenedores));
+        renderizarTablas(); renderizarSelectores();
+    }
+
+    contenedorForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('idContenedor').value.trim().toUpperCase();
+        if(contenedores.some(c => c.id === id)) { alert('El código de contenedor ya se encuentra registrado.'); return; }
+        
+        guardarEstadoParaDeshacer();
+        contenedores.push({
+            id: id, fecha: document.getElementById('fechaLlegada').value, retrasado: false, despachado: false, fechaDespacho: null,
+            tipoMedida: tipoMedidaCont.value, totalRollos: parseInt(document.getElementById('cantRollosCont').value),
+            totalMedida: document.getElementById('cantMedidaCont').value !== "" ? parseFloat(document.getElementById('cantMedidaCont').value) : null,
+            reservas: []
+        });
+        contenedorForm.reset(); actualizarDatos();
+    });
+
+    reservaForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cont = contenedores.find(c => c.id === selectContenedor.value);
+        if(cont) {
+            const rollosAsignados = cont.reservas.reduce((sum, r) => sum + r.rollos, 0);
+            const cupoDisponible = cont.totalRollos - rollosAsignados;
+            const rollosAProcesar = parseInt(document.getElementById('cantidadRollosRes').value);
+
+            // FRENO DE SEGURIDAD CONTRA EXCESO DE STOCK
+            if (rollosAProcesar > cupoDisponible) {
+                alert(`🚨 ERROR DE CUPO: No se puede registrar la reserva.\n\nEl contenedor ${cont.id} tiene espacio para ${cupoDisponible} rollos, pero estás intentando ingresar ${rollosAProcesar}.`);
+                return;
+            }
+
+            guardarEstadoParaDeshacer();
+            
+            let listaPagosIniciales = [];
+            const pPesos = parseFloat(document.getElementById('pagoPesos').value) || 0;
+            const pDolares = parseFloat(document.getElementById('pagoDolares').value) || 0;
+            const tcInicial = parseFloat(document.getElementById('tipoCambio').value) || 1;
+
+            if (pPesos > 0) listaPagosIniciales.push({ moneda: 'ARS', monto: pPesos, tc: 1 });
+            if (pDolares > 0) listaPagosIniciales.push({ moneda: 'USD', monto: pDolares, tc: tcInicial });
+
+            cont.reservas.push({
+                cliente: document.getElementById('cliente').value.trim(),
+                tipoMedidaRes: document.getElementById('tipoMedidaRes').value,
+                precioUnitario: parseFloat(document.getElementById('precioUnitario').value),
+                rollos: rollosAProcesar,
+                medida: document.getElementById('cantidadMedidaRes').value !== "" ? parseFloat(document.getElementById('cantidadMedidaRes').value) : null,
+                pagos: listaPagosIniciales
+            });
+            
+            reservaForm.reset();
+            document.getElementById('pagoPesos').value = "0"; document.getElementById('pagoDolares').value = "0"; document.getElementById('tipoCambio').value = "1000";
+            actualizarDatos();
+        }
+    });
+
+    function notificarRetraso(id) {
+        const f = prompt("Reprogramar Fecha de Arribo (AAAA-MM-DD):");
+        if (f) { const c = contenedores.find(c => c.id === id); if(c) { guardarEstadoParaDeshacer(); c.fecha = f; c.retrasado = true; actualizarDatos(); } }
+    }
+
+    function despacharContenedorCompleto(id) {
+        const c = contenedores.find(c => c.id === id);
+        if(c) {
+            const f = prompt("Confirmar fecha real de nacionalización / despacho:", new Date().toISOString().slice(0, 10));
+            if (f) { guardarEstadoParaDeshacer(); c.despachado = true; c.fechaDespacho = f; actualizarDatos(); }
+        }
+    }
+
+    function agregarDinero(contId, resIndex) {
+        const cont = contenedores.find(c => c.id === contId);
+        if(cont && cont.reservas[resIndex]) {
+            const res = cont.reservas[resIndex];
+            const m = prompt("Moneda del nuevo pago ('ARS' o 'USD'):").trim().toUpperCase();
+            
+            if(m === 'ARS') {
+                const v = parseFloat(prompt("Monto ingresado en Pesos ($):"));
+                if (!isNaN(v) && v > 0) { 
+                    guardarEstadoParaDeshacer(); 
+                    if(!res.pagos) res.pagos = [];
+                    res.pagos.push({ moneda: 'ARS', monto: v, tc: 1 });
+                    actualizarDatos(); 
+                }
+            } else if(m === 'USD') {
+                const v = parseFloat(prompt("Monto ingresado en Dólares (US$):"));
+                if (!isNaN(v) && v > 0) {
+                    const tc = parseFloat(prompt(`Tipo de cambio independiente para este ingreso hoy ($):`, "1000"));
+                    if (!isNaN(tc) && tc > 0) { 
+                        guardarEstadoParaDeshacer(); 
+                        if(!res.pagos) res.pagos = [];
+                        res.pagos.push({ moneda: 'USD', monto: v, tc: tc });
+                        actualizarDatos(); 
+                    }
+                }
+            }
+        }
+    }
+
+    function reasignarCliente(contId, resIndex) {
+        const cont = contenedores.find(c => c.id === contId);
+        if (cont && cont.reservas[resIndex]) {
+            const res = cont.reservas[resIndex];
+            
+            const nuevoCliente = prompt("Razón Social del Cliente:", res.cliente);
+            if (!nuevoCliente) return;
+
+            const nuevoTipo = prompt("Métrica base de facturación ('Kilos' o 'Metros'):", res.tipoMedidaRes);
+            const nuevoPrecio = parseFloat(prompt("Precio Unitario Final ($):", res.precioUnitario));
+            const nuevosRollos = parseInt(prompt("Cantidad total de Rollos entregados:", res.rollos));
+            
+            // VALIDAR EXCESO EN CASO DE EDITAR MERCADERÍA
+            if (!isNaN(nuevosRollos)) {
+                const totalOtrosClientes = cont.reservas.reduce((sum, r, idx) => idx !== resIndex ? sum + r.rollos : sum, 0);
+                if ((totalOtrosClientes + nuevosRollos) > cont.totalRollos) {
+                    alert(`🚨 EXCESO DE CUPO: El ajuste solicitado llevaría al contenedor a un total de ${totalOtrosClientes + nuevosRollos} rollos, superando el límite de ${cont.totalRollos}. Modificación cancelada.`);
+                    return;
+                }
+                res.rollos = nuevosRollos;
+            }
+
+            const nuevaMedida = prompt(`Carga total real certificada en ${nuevoTipo} (Vacío si aún no se pesó/midió):`, res.medida || "");
+
+            guardarEstadoParaDeshacer();
+            res.cliente = nuevoCliente.trim();
+            if (nuevoTipo === 'Kilos' || nuevoTipo === 'Metros') res.tipoMedidaRes = nuevoTipo;
+            if (!isNaN(nuevoPrecio)) res.precioUnitario = nuevoPrecio;
+            res.medida = nuevaMedida !== "" ? parseFloat(nuevaMedida) : null;
+
+            actualizarDatos();
+        }
+    }
+
+    function renderizarSelectores() {
+        selectContenedor.innerHTML = '';
+        const activos = contenedores.filter(c => !c.despachado);
+        if(activos.length === 0) { selectContenedor.innerHTML = '<option>Registre un contenedor transitorio</option>'; return; }
+        activos.forEach(c => {
+            const disp = c.totalRollos - c.reservas.reduce((sum, r) => sum + r.rollos, 0);
+            selectContenedor.innerHTML += `<option value="${c.id}">${c.id} (Disponibles: ${formatNum(disp)} R.)</option>`;
+        });
+    }
+
+    function generarBloqueReservas(c, res, index, esHistorial) {
+        const sufijo = res.tipoMedidaRes === 'Kilos' ? 'Kg' : 'Mts';
+        const txtMedida = res.medida !== null ? `${formatNum(res.medida)} ${sufijo}` : 'No calculada (En tránsito)';
+        
+        if (!res.pagos) res.pagos = [];
+
+        let totalPesosFisicos = 0;
+        let totalDolaresFisicos = 0;
+        let totalAbonadoEquivalente = 0;
+        let historialPagosHTML = "";
+
+        res.pagos.forEach((pago, i) => {
+            if (pago.moneda === 'ARS') {
+                totalPesosFisicos += pago.monto;
+                totalAbonadoEquivalente += pago.monto;
+                historialPagosHTML += `<div>• Ingreso #${i+1}: $${formatNum(pago.monto)} ARS</div>`;
+            } else {
+                totalDolaresFisicos += pago.monto;
+                let subtotal = pago.monto * pago.tc;
+                totalAbonadoEquivalente += subtotal;
+                historialPagosHTML += `<div>• Ingreso #${i+1}: US$ ${formatNum(pago.monto)} USD (A Cotiz. $${formatNum(pago.tc)}) -> $${formatNum(subtotal)} ARS</div>`;
+            }
+        });
+
+        if(res.pagos.length === 0) historialPagosHTML = "<div><em>Sin entregas de caja registradas</em></div>";
+
+        let celdaSaldoHTML = "";
+        if (res.medida !== null) {
+            const costoTotalMercaderia = res.medida * res.precioUnitario;
+            const saldoDiferencia = costoTotalMercaderia - totalAbonadoEquivalente;
+            
+            if (saldoDiferencia > 0.01) {
+                celdaSaldoHTML = `<div class="saldo-caja saldo-debe">🚨 SALDO RESTANTE A COBRAR: $${formatNum(saldoDiferencia)} ARS</div>`;
+            } else if (saldoDiferencia < -0.01) {
+                celdaSaldoHTML = `<div class="saldo-caja saldo-pago">✅ CRÉDITO A FAVOR DEL CLIENTE: $${formatNum(Math.abs(saldoDiferencia))} ARS</div>`;
+            } else {
+                celdaSaldoHTML = `<div class="saldo-caja saldo-pago">💳 CUENTA TOTALMENTE SALDADA / PAGO COMPLETO</div>`;
+            }
+        } else {
+            celdaSaldoHTML = `<div class="saldo-caja" style="background:#f1f5f9; color:#475569; border:1px dashed #cbd5e1;">⚠️ Ingrese métrica real al arribo para calcular saldo final</div>`;
+        }
+
+        return `
+            <div class="reservation-list ${esHistorial ? 'archived-style' : ''}">
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                    <strong>👤 Cliente: ${res.cliente}</strong>
+                    <span><b>${formatNum(res.rollos)} Rollos</b></span>
+                </div>
+                <strong>Carga Estimada / Real:</strong> ${txtMedida}<br>
+                <strong>Valor Unitario Acordado:</strong> $${formatNum(res.precioUnitario)} por ${res.tipoMedidaRes === 'Kilos' ? 'Kilo' : 'Metro'}<br>
+                <div class="finanzas-box">
+                    <strong>Desglose Cambiario e Ingresos Independientes:</strong><br>
+                    <div class="historial-pagos">
+                        ${historialPagosHTML}
+                    </div>
+                    <div style="margin-top:5px; font-size:11px; color:var(--neutral)">
+                        Acumulado Neto: $${formatNum(totalPesosFisicos)} ARS | US$ ${formatNum(totalDolaresFisicos)} USD
+                    </div>
+                    <div class="total-destacado">Total consolidado entregado: $${formatNum(totalAbonadoEquivalente)} ARS</div>
+                    ${celdaSaldoHTML}
+                </div>
+                <div class="btn-actions-reserva">
+                    <button class="btn-res-action btn-res-money" onclick="agregarDinero('${c.id}', ${index})">+ Registrar Pago</button>
+                    <button class="btn-res-action btn-res-swap" onclick="reasignarCliente('${c.id}', ${index})">🔄 Ajustar Mercadería / Saldo</button>
+                </div>
+            </div>`;
+    }
+
+    function renderizarTablas() {
+        tablaCronograma.innerHTML = ''; tablaHistorial.innerHTML = '';
+        const activos = contenedores.filter(c => !c.despachado);
+        const archivados = contenedores.filter(c => c.despachado);
+
+        if(activos.length === 0) {
+            tablaCronograma.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--neutral); padding:20px;">No se registran contenedores en tránsito aeroportuario o marítimo.</td></tr>`;
+        } else {
+            activos.forEach(c => {
+                const tr = document.createElement('tr');
+                let acumuladoRollos = c.reservas.reduce((sum, r) => sum + r.rollos, 0);
+                let reservasHTML = c.reservas.map((res, idx) => generarBloqueReservas(c, res, idx, false)).join('');
+                const estaLleno = acumuladoRollos >= c.totalRollos;
+
+                tr.innerHTML = `
+                    <td>
+                        <span style="font-size:16px; color:var(--primary);"><strong>📦 ${c.id}</strong></span>
+                        <div class="info-cap ${estaLleno ? 'info-cap-full' : ''}">
+                            <strong>${estaLleno ? '🔒 CAPACIDAD CUBIERTA' : 'Capacidad de Carga:'}</strong><br>
+                            • Cupo Rollos: ${formatNum(acumuladoRollos)} / ${formatNum(c.totalRollos)} R.<br>
+                            • Métrica Base: ${c.totalMedida ? formatNum(c.totalMedida) : 'No especificada'} ${c.tipoMedida}
+                        </div>
+                    </td>
+                    <td><strong style="font-size:14px;">${c.fecha.split('-').reverse().join('/')}</strong></td>
+                    <td>
+                        <span class="badge ${c.retrasado ? 'badge-delayed' : 'badge-ontime'}">${c.retrasado ? 'RETRASADO' : 'A TIEMPO'}</span>
+                        <div style="margin-top: 12px;">
+                            <button class="btn-delay" onclick="notificarRetraso('${c.id}')">⚠️ Reprogramar</button>
+                            <button class="btn-dispatch-container" onclick="despacharContenedorCompleto('${c.id}')">🚚 Despachar</button>
+                            <button onclick="eliminarContenedor('${c.id}')" style="background-color:#94a3b8; margin-top:5px; padding:5px; font-size:11px; width:100%; border:none; color:white; border-radius:4px;">Eliminar de Raíz</button>
+                        </div>
+                    </td>
+                    <td>${reservasHTML || '<em style="color:#94a3b8; font-size:12px;">Contenedor libre disponible para asignación de clientes.</em>'}</td>`;
+                tablaCronograma.appendChild(tr);
+            });
+        }
+
+        if(archivados.length === 0) {
+            tablaHistorial.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--neutral); padding:20px;">No se encuentran registros históricos de despachos procesados.</td></tr>`;
+        } else {
+            archivados.forEach(c => {
+                const tr = document.createElement('tr');
+                let reservasHTML = c.reservas.map((res, idx) => generarBloqueReservas(c, res, idx, true)).join('');
+                tr.innerHTML = `
+                    <td>
+                        <span style="font-size:16px; color:var(--dark-purple);"><strong>📁 ${c.id}</strong></span>
+                        <div class="info-cap info-cap-archived"><b>Cierre final:</b> ${formatNum(c.reservas.reduce((sum, r) => sum + r.rollos, 0))} Rollos despachados.</div>
+                    </td>
+                    <td>${c.fecha.split('-').reverse().join('/')}</td>
+                    <td>
+                        <span class="badge badge-dispatched">🚚 ENTREGADO</span>
+                        <div style="margin-top:6px; font-size:11px; margin-bottom: 8px;"><b>Fecha Despacho:<br>${c.fechaDespacho.split('-').reverse().join('/')}</b></div>
+                        <button onclick="devolverATransito('${c.id}')" style="background-color:#4b5563; padding:5px; font-size:11px; width:100%; border:none; color:white; border-radius:4px; cursor:pointer; font-weight:bold;">↩️ Reabrir Unidad</button>
+                        <button onclick="eliminarContenedor('${c.id}')" style="background-color:#94a3b8; margin-top:5px; padding:5px; font-size:11px; width:100%; border:none; color:white; border-radius:4px; cursor:pointer;">Eliminar de Raíz</button>
+                    </td>
+                    <td>${reservasHTML || '<em style="color:#94a3b8;">La unidad se cerró sin clientes asignados.</em>'}</td>`;
+                tablaHistorial.appendChild(tr);
+            });
+        }
+    }
+
+    function devolverATransito(id) {
+        const c = contenedores.find(c => c.id === id);
+        if(c) {
+            guardarEstadoParaDeshacer();
+            c.despachado = false;
+            c.fechaDespacho = null;
+            actualizarDatos();
+        }
+    }
+
+    function eliminarContenedor(id) {
+        if(confirm('¿Está completamente seguro de eliminar el contenedor junto con todas sus reservas adosadas? Esta acción no se puede deshacer.')) { 
+            guardarEstadoParaDeshacer(); contenedores = contenedores.filter(c => c.id !== id); actualizarDatos(); 
+        }
+    }
+
+    function descargarReporteInmediato() {
+        if (contenedores.length === 0) { alert("Base de datos vacía."); return; }
+        let cuerpoHTML = "";
+        contenedores.forEach(c => {
+            let resTxt = "";
+            c.reservas.forEach(res => {
+                let totalAbonado = 0;
+                let desglosePlata = "";
+                (res.pagos || []).forEach((p, index) => {
+                    if(p.moneda === 'ARS') {
+                        totalAbonado += p.monto;
+                        desglosePlata += `[Pago ${index+1}: $${formatNum(p.monto)} ARS] `;
+                    } else {
+                        let conv = p.monto * p.tc;
+                        totalAbonado += conv;
+                        desglosePlata += `[Pago ${index+1}: US$ ${formatNum(p.monto)} a TC $${formatNum(p.tc)}] `;
+                    }
+                });
+
+                const costoTotal = res.medida ? (res.medida * res.precioUnitario) : 0;
+                const diferencia = costoTotal - totalAbonado;
+                let txtFin = diferencia > 0 ? `PENDIENTE: $${formatNum(diferencia)} ARS` : `AL DÍA`;
+                
+                resTxt += `<div style='padding:10px; border:1px solid #cbd5e1; background:#fff; margin-bottom:5px; border-radius:4px;'>
+                    <b>Cliente:</b> ${res.cliente} | <b>Físico:</b> ${formatNum(res.rollos)} R.<br>
+                    <b>Historial Registros:</b> <small>${desglosePlata || 'Sin pagos'}</small><br>
+                    <b>Abonado Consolidado:</b> $${formatNum(totalAbonado)} ARS | <b>Balance:</b> <b>${txtFin}</b>
+                </div>`;
+            });
+            cuerpoHTML += `<tr>
+                <td style='padding:10px; border:1px solid #cbd5e1;'><b>${c.id}</b><br><small>${c.tipoMedida}</small></td>
+                <td style='padding:10px; border:1px solid #cbd5e1;'>${c.fecha.split('-').reverse().join('/')}</td>
+                <td style='padding:10px; border:1px solid #cbd5e1;'><b>${c.despachado ? 'CERRADO (HISTÓRICO)':'EN TRÁNSITO'}</b></td>
+                <td style='padding:10px; border:1px solid #cbd5e1; background:#f8fafc;'>${resTxt || 'Sin asignaciones comerciales'}</td>
+            </tr>`;
+        });
+
+        const doc = `<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Resumen General de Saldos - RICHATEX</title></head>
+        <body style='font-family:sans-serif; padding:25px; color:#1e293b; background-color:#f8fafc;'>
+            <div style='background:#1e3a8a; color:white; padding:20px; text-align:center; border-radius:6px; margin-bottom:20px;'>
+                <h1 style='margin:0;'>RICHATEX ARGENTINA S.R.L.</h1>
+                <p style='margin:5px 0 0 0;'>Reporte Digital Consolidado Exclusivo Financiero</p>
+            </div>
+            <table style='width:100%; border-collapse:collapse; background:white;' border='1'>
+                <thead><tr style='background:#f1f5f9; color:#1e3a8a;'><th>Identificador Unificado</th><th>Fecha Registro</th><th>Estado Operativo</th><th>Desglose de Clientes y Auditoría de Saldos</th></tr></thead>
+                <tbody>${cuerpoHTML}</tbody>
+            </table>
+        </body></html>`;
+
+        const blob = new Blob([doc], { type: "text/html" });
+        const link = document.createElement("a"); link.href = URL.createObjectURL(blob);
+        link.download = "Reporte_Auditoria_RICHATEX.html"; link.click();
+    }
+
+    actualizarDatos();
+</script>
+</body>
+</html>
